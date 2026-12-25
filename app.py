@@ -17,6 +17,13 @@ INSTALL_HINT = """缺少依赖：{name}
 """
 
 
+def _resource_dir() -> Path:
+    """打包成 exe 后资源在 _MEIPASS 里，源码运行在项目目录。"""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    return Path(__file__).parent
+
+
 def _setup_logging() -> logging.Logger:
     from idea_forever import config
 
@@ -65,7 +72,7 @@ def main() -> int:
 
     window = webview.create_window(
         "idea forever",
-        str(Path(__file__).parent / "idea_forever" / "web" / "index.html"),
+        str(_resource_dir() / "idea_forever" / "web" / "index.html"),
         js_api=api,
         width=1180,
         height=760,
@@ -80,7 +87,8 @@ def main() -> int:
     # WebView2 的用户数据目录也放进数据目录，不往 C 盘写；可用环境变量覆盖。
     storage = os.environ.get("IDEA_FOREVER_WEBVIEW_DIR") or str(config.app_dir() / "webview")
     log.info("WebView2 用户数据目录：%s", storage)
-    webview.start(storage_path=storage)
+    icon_path = _resource_dir() / "assets" / "idea_forever.ico"
+    webview.start(storage_path=storage, icon=str(icon_path) if icon_path.exists() else None)
     log.info("窗口已关闭，正常退出")
     return 0
 

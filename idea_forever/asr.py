@@ -153,7 +153,14 @@ class LiveTranscriber:
         # 国内拉模型走镜像、缓存落 D 盘；必须在 import faster_whisper 之前设好。
         os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
         os.environ.setdefault("HF_HOME", str(config.app_dir() / "hf"))
-        from faster_whisper import WhisperModel
+        try:
+            from faster_whisper import WhisperModel
+        except ImportError as exc:  # 打包版不包含本地 Whisper 依赖
+            message = f"当前打包版不含本地 Whisper（{exc}），请用 DeepSeek 或通义引擎。"
+            with self._lock:
+                self._state = STATE_ERROR
+                self._error = message
+            return False
 
         # 内存紧张时大模型可能加载失败：先按用户选的试，失败再退到 base。
         requested = self.model_name

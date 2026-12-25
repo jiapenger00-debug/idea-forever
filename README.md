@@ -48,6 +48,21 @@ run.bat
 
 默认 `deepseek` 引擎**不需要下载任何模型**（前提是设置里填了 DeepSeek API Key），状态栏显示"就绪 · 按 <热键> 开始 / 停止"之后就能录音。只有把引擎切到 `local` 才会去下 Whisper 模型（`small` 约 500MB，走 `hf-mirror.com` 镜像，放 `data\models`）。
 
+## 打包成 exe
+
+```powershell
+.venv\Scripts\python.exe tools\build_exe.py --clean
+```
+
+产物：`dist\idea_forever\idea_forever.exe`（14.9 MB；整个文件夹约 106 MB，`_internal\` 是运行库）。
+
+- 双击 exe 就能用，目标机器**不需要装 Python**；数据目录在 exe 同级的 `data\`（首次启动自动创建）。
+  想带上现有记录：把 `data\ideas.db`、`data\config.json` 拷到 `dist\idea_forever\data\` 即可（API Key 在 Windows 凭据管理器里，两个版本共用）。
+- **onedir 不是 onefile**：单文件版每次启动都要把 100 MB 运行库解压到临时目录（慢，而且默认落 C 盘 `%TEMP%`），所以用「文件夹 + exe」。
+- 打包版**不含本地 Whisper**（排除了 faster_whisper / ctranslate2 / av / tokenizers / onnxruntime / huggingface_hub），`local` 引擎在打包版里会提示改用 DeepSeek / 通义。
+- 打包时把 `PYINSTALLER_CONFIG_DIR` 和 `TMP`/`TEMP` 指到 D 盘（脚本里已设好），PyInstaller 的缓存不会写 C 盘。
+- 图标 `assets\idea_forever.ico`（由 iOS 版 1024 图标转的 16–256 多尺寸 ico），exe 和窗口都用它。
+
 ## 用法
 
 1. 按热键（默认 `Ctrl+Shift+Space`；被别的软件占用时自动换下一个，本机现在是 `Ctrl+Alt+Space`），或点「开始说话」，对着麦克风说。
@@ -101,7 +116,9 @@ idea_forever/
   api.py                  给前端调的 JS 桥
   web/                    index.html / app.js / style.css
 tests/                    纯逻辑与存储单测
-tools/                    冒烟 / 端到端测试与诊断脚本（asr_live_test、e2e_api_test、mic_diag…）
+tools/                    冒烟 / 端到端测试与诊断脚本（asr_live_test、e2e_api_test、mic_diag…）、build_exe.py 打包脚本
+assets/idea_forever.ico   应用图标（exe + 窗口）
+dist/idea_forever/        exe 产物（git 忽略）
 docs/superpowers/         设计文档与实施计划
 ```
 
@@ -124,6 +141,7 @@ docs/superpowers/         设计文档与实施计划
 | DeepSeek 分段实时（`tools\e2e_deepseek_live_mock_test.py`，假 `/v1/tools/asr` + 假声卡） | 录音中按停顿提交 1 段（48KB）+ 停止补尾段（64KB），文本「第1段。」→「第1段。第2段。」，上传 2 次 |
 | AI 润色链路（`tools\e2e_polish_mock_test.py`，假 OpenAI） | polish_idea → done → polished 落库 → apply_polished 替换原文并清空 polished |
 | **AI 润色（真实 DeepSeek Key，走界面按钮 + CDP 验证）** | 口语「我今天想到比较好的点子。我说的是，对。啊，就是…」→「我今天想到一个比较好的点子。我想让AI看看有没有能力帮我在全网搜索…」，约 2 秒 |
+| 打包 exe（`dist\idea_forever\idea_forever.exe`，PyInstaller 6.22.3 onedir） | 启动正常：日志「Api 初始化完成 / 热键线程已启动：Ctrl+Alt+Space，注册成功=True」，CDP 读到列表 6 条、点开详情、`AI 润色` 按钮可见，窗口图标为定制图标；C 盘 TEMP 无 `_MEI*`、`%LOCALAPPDATA%` 无 pyinstaller 缓存 |
 | 对着 Realtek 麦克风说话 | **未验证**：外放声音几乎没进麦克风（`tools\mic_diag.py` 响度比 0.8），没法用外放模拟；麦克风本身能录到声音（`tools\mic_check.py` RMS 0.0031） |
 
 实跑中发现并已修的问题：
