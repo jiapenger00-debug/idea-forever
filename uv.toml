@@ -1,0 +1,3 @@
+# uv 的包缓存落在 D 盘（本项目目录下），不往 C 盘写。
+# uv.toml 不支持 python-install-dir，Python 下载位置用环境变量 UV_PYTHON_INSTALL_DIR 指定（见 README）。
+cache-dir = 'D:\Coding\vibe_coding项目\idea_forever\.uv-cache'

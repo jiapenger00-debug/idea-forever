@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>idea forever</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <header class="sidebar-head">
+      <h1>idea forever</h1>
+      <button id="btn-settings" class="ghost">设置</button>
+    </header>
+    <input id="search" type="search" placeholder="搜索灵感">
+    <select id="status-filter">
+      <option value="">全部状态</option>
+      <option value="inbox">待充实</option>
+      <option value="planned">有方案</option>
+      <option value="doing">进行中</option>
+      <option value="done">已完成</option>
+      <option value="archived">已归档</option>
+    </select>
+    <ul id="idea-list" class="idea-list"></ul>
+  </aside>
+
+  <main class="main">
+    <section class="card recorder">
+      <div class="recorder-head">
+        <button id="btn-record" class="primary">开始说话</button>
+        <span id="rec-status" class="muted small">正在启动…</span>
+        <button id="btn-retry-asr" class="ghost" hidden>重试加载语音模型</button>
+      </div>
+      <textarea id="live-text" rows="5" placeholder="说出来的话会实时出现在这里；也可以直接打字"></textarea>
+      <div class="row">
+        <input id="tags" type="text" placeholder="标签，用逗号分隔（可留空）">
+        <button id="btn-save">保存这条</button>
+      </div>
+      <p id="rec-error" class="error" hidden></p>
+    </section>
+
+    <section id="empty" class="empty">
+      <p class="muted">左边选一条灵感，或者在上面说一句话。</p>
+    </section>
+
+    <section id="detail" hidden>
+      <div class="card">
+        <div class="detail-head">
+          <h2 id="detail-title"></h2>
+          <select id="detail-status">
+            <option value="inbox">待充实</option>
+            <option value="planned">有方案</option>
+            <option value="doing">进行中</option>
+            <option value="done">已完成</option>
+            <option value="archived">已归档</option>
+          </select>
+        </div>
+        <p id="detail-time" class="muted small"></p>
+        <textarea id="detail-content" rows="4"></textarea>
+        <div class="row">
+          <input id="detail-tags" type="text" placeholder="标签，用逗号分隔">
+          <button id="btn-update">保存修改</button>
+          <button id="btn-pin" class="ghost">置顶</button>
+          <button id="btn-export" class="ghost">导出</button>
+          <button id="btn-delete" class="danger">删除</button>
+        </div>
+        <p id="detail-message" class="muted small"></p>
+      </div>
+
+      <div class="card">
+        <div class="detail-head">
+          <h3>AI 充实</h3>
+          <span id="ai-status" class="muted small"></span>
+        </div>
+        <div id="enriched" class="markdown"></div>
+        <input id="instruction" type="text" placeholder="补充要求（可选），例如「预算 500 元以内」">
+        <div class="row">
+          <button id="btn-enrich" class="primary">让 AI 充实</button>
+        </div>
+        <p id="ai-error" class="error" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="detail-head">
+          <h3>落地方案</h3>
+          <span id="plan-progress" class="muted small"></span>
+        </div>
+        <div id="checklist"></div>
+        <div id="plan-rest" class="markdown"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="settings" class="modal" hidden>
+  <div class="modal-box card">
+    <h2>设置</h2>
+    <label>服务商
+      <select id="set-provider"></select>
+    </label>
+    <label>接口地址（Base URL）
+      <input id="set-base-url" type="text">
+    </label>
+    <label>模型名
+      <input id="set-model" type="text">
+    </label>
+    <label>API Key
+      <input id="set-api-key" type="password" placeholder="留空表示不改动">
+    </label>
+    <p id="set-key-hint" class="muted small"></p>
+    <label>语音识别定稿
+      <select id="set-asr-engine">
+        <option value="auto">自动：有 DeepSeek Key 就先用 DeepSeek 识别</option>
+        <option value="deepseek">强制 DeepSeek 云识别</option>
+        <option value="local">只用本地 Whisper</option>
+        <option value="qwen">通义实时流式（边说边出字，需 DashScope Key）</option>
+      </select>
+    </label>
+    <label>DashScope API Key（通义实时识别用，可选）
+      <input id="set-dashscope-key" type="password" placeholder="留空表示不改动">
+    </label>
+    <p class="muted small">DeepSeek 语音识别用上面填的 API Key（需是 DeepSeek 的 Key），0.78 元/小时（限时五折 0.39 元/小时）。本地 Whisper 负责说话时的实时预览。</p>
+    <label>本地语音模型（实时预览）
+      <select id="set-whisper">
+        <option value="base">base（约 150MB，最快）</option>
+        <option value="small">small（约 500MB，平衡）</option>
+        <option value="medium">medium（约 1.5GB，更准）</option>
+      </select>
+    </label>
+    <p id="set-message" class="muted small"></p>
+    <div class="row">
+      <button id="btn-test">测试连接</button>
+      <button id="btn-clear-key" class="ghost">清除 Key</button>
+      <button id="btn-save-settings" class="primary">保存</button>
+      <button id="btn-close-settings" class="ghost">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

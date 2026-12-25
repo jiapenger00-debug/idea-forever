@@ -1,0 +1,14 @@
+# idea forever 依赖
+#
+# 重要：faster-whisper 的底层依赖 ctranslate2 在 Python 3.13 上可能没有 wheel，
+# 所以请用 Python 3.12 的独立虚拟环境（见 README）。
+
+pywebview>=5.3
+faster-whisper>=1.1.0
+sounddevice>=0.4.6
+numpy>=1.26
+requests>=2.31
+keyring>=24.0
+
+# 测试
+pytest>=8.0

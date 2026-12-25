@@ -1,0 +1,130 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f8;
+  --card: #ffffff;
+  --text: #1c1c1e;
+  --muted: #6b6b70;
+  --line: #e2e2e7;
+  --accent: #4f46e5;
+  --accent-text: #ffffff;
+  --danger: #c0392b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171a;
+    --card: #222226;
+    --text: #ececf0;
+    --muted: #9a9aa3;
+    --line: #34343a;
+    --accent: #818cf8;
+    --accent-text: #14141a;
+    --danger: #ff6b5e;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.app { display: flex; height: 100vh; }
+
+.sidebar {
+  width: 300px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; }
+.sidebar-head h1 { font-size: 17px; margin: 0; }
+
+.main { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+input, select, textarea, button {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 9px;
+}
+
+textarea { resize: vertical; min-height: 70px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.primary.recording { background: var(--danger); border-color: var(--danger); color: #fff; }
+button.ghost { background: transparent; }
+button.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 160px; }
+
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.error { color: var(--danger); margin: 0; }
+.pad { padding: 10px 6px; }
+
+.idea-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.idea-list li { padding: 9px 10px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+.idea-list li:hover { border-color: var(--line); }
+.idea-list li.active { background: var(--card); border-color: var(--accent); }
+.idea-list .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idea-list .meta { display: flex; gap: 10px; font-size: 12px; color: var(--muted); }
+
+.recorder-head { display: flex; align-items: center; gap: 10px; }
+.detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.detail-head h2, .detail-head h3 { margin: 0; font-size: 15px; }
+
+.empty { padding: 40px 10px; text-align: center; }
+
+.markdown h3, .markdown h4, .markdown h5, .markdown h6 { margin: 12px 0 4px; font-size: 14px; }
+.markdown p { margin: 6px 0; }
+.markdown .li { margin: 2px 0; }
+.markdown blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid var(--line); color: var(--muted); }
+.markdown code { background: var(--bg); padding: 1px 4px; border-radius: 4px; font-family: Consolas, monospace; }
+.markdown pre { background: var(--bg); padding: 10px; border-radius: 7px; overflow-x: auto; }
+.markdown hr { border: none; border-top: 1px solid var(--line); }
+
+.step { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; cursor: pointer; }
+.step input { margin-top: 3px; }
+.step.done span { color: var(--muted); text-decoration: line-through; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal-box { width: 520px; max-width: 100%; }
+.modal-box label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
