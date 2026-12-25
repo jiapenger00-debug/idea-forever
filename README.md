@@ -31,7 +31,7 @@
 
 ### 用 Release 里的 exe（推荐）
 
-1. 到 [Releases](../../releases) 下载 `idea-forever-v1.0.0-win-x64.zip`，解压
+1. 到 [Releases](https://github.com/jiapenger00-debug/idea-forever/releases) 下载 `idea-forever-v1.0.0-win-x64.zip`，解压
 2. 双击 `idea_forever.exe`（Windows 10/11；需要 WebView2 运行时，Win11 自带）
 3. 点右上角「设置」→ 填 **DeepSeek API Key**（在 [platform.deepseek.com](https://platform.deepseek.com/) 创建）→ 保存
 4. 按 `Ctrl+Shift+Space`（或点「开始说话」）说一句话，再按一次结束
