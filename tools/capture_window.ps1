@@ -8,12 +8,14 @@ $code = @'
 using System;
 using System.Runtime.InteropServices;
 public class Shot {
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 }
 '@
 Add-Type -TypeDefinition $code
+[Shot]::SetProcessDPIAware() | Out-Null
 
 if ($Handle -like '0x*') { $hwnd = [IntPtr]([Convert]::ToInt64($Handle.Substring(2), 16)) }
 else { $hwnd = [IntPtr]([Convert]::ToInt64($Handle, 10)) }
