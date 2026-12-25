@@ -62,7 +62,7 @@ def _post(wav: bytes, url: str, api_key: str, timeout: int = 120) -> str:
 
     text = str(data.get("text") or "").strip()
     if not text:
-        raise ASRError("DeepSeek 语音识别没有返回文字")
+        raise ASREmptyError("DeepSeek 语音识别没有返回文字")
     return text
 
 

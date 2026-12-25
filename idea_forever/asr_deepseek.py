@@ -222,6 +222,12 @@ class DeepSeekTranscriber:
 
         try:
             text = asr_cloud.transcribe(piece, config.get_api_key(), self.base_url)
+        except asr_cloud.ASREmptyError:
+            # 这段全是静音/噪音，跳过（不算错误，免得界面上弹红字）
+            with self._lock:
+                self._committed = committed + piece.size
+                self._error = ""
+            return
         except asr_cloud.ASRError as exc:
             with self._lock:
                 self._error = str(exc)

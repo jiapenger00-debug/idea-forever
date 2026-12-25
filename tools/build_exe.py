@@ -27,7 +27,13 @@ def main() -> int:
     clean = "--clean" in sys.argv
     dist = ROOT / "dist" / "idea_forever"
     if clean and dist.exists():
-        shutil.rmtree(dist)
+        # 只删构建产物，不动 exe 同级的 data/（用户数据）
+        for name in ("idea_forever.exe", "_internal"):
+            target = dist / name
+            if target.is_dir():
+                shutil.rmtree(target)
+            elif target.exists():
+                target.unlink()
 
     args = [
         sys.executable, "-m", "PyInstaller",
