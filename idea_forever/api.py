@@ -25,6 +25,7 @@ class Api:
         self._lock = threading.Lock()
         self._record_lock = threading.Lock()
         self._ai_jobs: dict[int, dict[str, str]] = {}
+        self._polish_jobs: dict[int, dict[str, str]] = {}
         self._test_job: dict[str, str] = {"state": "idle", "message": ""}
 
         store.init_db()
@@ -33,19 +34,26 @@ class Api:
         self._transcriber = self._build_transcriber()
 
     def _build_transcriber(self):
-        """按设置里的 asr_engine 选转写器：qwen 用通义实时流式，其余用本地 Whisper。"""
-        if self._cfg.asr_engine == "qwen":
+        """按 asr_engine 选转写器：qwen=通义流式；local=本地 Whisper（需模型）；其余=DeepSeek 分段实时。"""
+        engine = self._cfg.asr_engine
+        if engine == "qwen":
             from .asr_qwen import QwenTranscriber
 
             transcriber = QwenTranscriber(language=self._cfg.language)
             transcriber.load_model()
             return transcriber
-        from .asr import LiveTranscriber
+        if engine == "local":
+            from .asr import LiveTranscriber
 
-        transcriber = LiveTranscriber(
-            model_name=self._cfg.whisper_model, language=self._cfg.language
-        )
-        threading.Thread(target=transcriber.load_model, name="model-loader", daemon=True).start()
+            transcriber = LiveTranscriber(
+                model_name=self._cfg.whisper_model, language=self._cfg.language
+            )
+            threading.Thread(target=transcriber.load_model, name="model-loader", daemon=True).start()
+            return transcriber
+        from .asr_deepseek import DeepSeekTranscriber
+
+        transcriber = DeepSeekTranscriber(base_url=self._deepseek_base_url())
+        transcriber.load_model()
         return transcriber
 
     # ---------- 热键 ----------
@@ -106,13 +114,13 @@ class Api:
             text = self._transcriber.stop()
             audio = self._transcriber.last_recording()
 
-        source = "local"
+        source = getattr(self._transcriber, "SOURCE_NAME", "local")
         if audio.size:
             try:
                 asr_cloud.save_recording(audio)
             except OSError as exc:
                 logging.getLogger("idea_forever.api").warning("保存录音失败：%s", exc)
-            if self._deepseek_asr_ready():
+            if source == "local" and self._deepseek_asr_ready():
                 try:
                     text = asr_cloud.transcribe(audio, config.get_api_key(), self._deepseek_base_url())
                     source = "deepseek"
@@ -249,6 +257,64 @@ class Api:
     def get_ai_status(self, idea_id: int) -> dict:
         with self._lock:
             return dict(self._ai_jobs.get(int(idea_id), {"state": "idle", "message": ""}))
+
+    # ---------- AI 润色 ----------
+
+    def polish_idea(self, idea_id: int) -> dict:
+        idea_id = int(idea_id)
+        idea = store.get_idea(idea_id)
+        if idea is None:
+            return {"ok": False, "error": "这条灵感不存在"}
+        if not idea["content"].strip():
+            return {"ok": False, "error": "灵感内容是空的"}
+        api_key = config.get_api_key()
+        if not api_key:
+            return {"ok": False, "error": "还没有配置 API Key，请到「设置」里填写。"}
+        with self._lock:
+            if self._polish_jobs.get(idea_id, {}).get("state") == "running":
+                return {"ok": False, "error": "正在润色中"}
+            self._polish_jobs[idea_id] = {"state": "running", "message": ""}
+        threading.Thread(
+            target=self._run_polish,
+            args=(idea_id, idea["content"], api_key),
+            name=f"polish-{idea_id}",
+            daemon=True,
+        ).start()
+        return {"ok": True, "error": ""}
+
+    def _run_polish(self, idea_id: int, content: str, api_key: str) -> None:
+        try:
+            polished = ai.polish(content, self._cfg, api_key)
+            store.set_polished(idea_id, polished)
+            job = {"state": "done", "message": ""}
+        except ai.AIError as exc:
+            job = {"state": "error", "message": str(exc)}
+        except Exception as exc:  # noqa: BLE001
+            job = {"state": "error", "message": f"润色失败：{exc}"}
+        with self._lock:
+            self._polish_jobs[idea_id] = job
+
+    def get_polish_status(self, idea_id: int) -> dict:
+        with self._lock:
+            return dict(self._polish_jobs.get(int(idea_id), {"state": "idle", "message": ""}))
+
+    def apply_polished(self, idea_id: int) -> dict:
+        idea_id = int(idea_id)
+        idea = store.get_idea(idea_id)
+        if idea is None:
+            return {"ok": False, "idea": None, "error": "这条灵感不存在"}
+        polished = (idea.get("polished") or "").strip()
+        if not polished:
+            return {"ok": False, "idea": None, "error": "还没有润色结果"}
+        updated = store.update_idea(idea_id, polished, idea.get("tags") or [])
+        store.set_polished(idea_id, "")
+        return {"ok": True, "idea": self._decorate(store.get_idea(idea_id) or updated), "error": ""}
+
+    def discard_polished(self, idea_id: int) -> dict:
+        idea = store.set_polished(int(idea_id), "")
+        if idea is None:
+            return {"ok": False, "idea": None, "error": "这条灵感不存在"}
+        return {"ok": True, "idea": self._decorate(idea), "error": ""}
 
     # ---------- 设置 ----------
 

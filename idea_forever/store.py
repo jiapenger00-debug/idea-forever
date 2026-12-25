@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS ideas (
     pinned        INTEGER NOT NULL DEFAULT 0,
     enriched      TEXT    NOT NULL DEFAULT '',
     plan          TEXT    NOT NULL DEFAULT '',
+    polished      TEXT    NOT NULL DEFAULT '',
     ai_updated_at TEXT,
     created_at    TEXT    NOT NULL,
     updated_at    TEXT    NOT NULL
@@ -72,6 +73,10 @@ def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
 def init_db() -> None:
     with _LOCK, _db() as conn:
         conn.executescript(_SCHEMA)
+        # 旧库补 polished 列（AI 润色结果）
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(ideas)")}
+        if "polished" not in columns:
+            conn.execute("ALTER TABLE ideas ADD COLUMN polished TEXT NOT NULL DEFAULT ''")
 
 
 def make_title(content: str) -> str:
@@ -179,6 +184,16 @@ def set_plan(idea_id: int, plan: str) -> dict[str, Any] | None:
         conn.execute(
             "UPDATE ideas SET plan = ?, updated_at = ? WHERE id = ?",
             (plan, _now(), idea_id),
+        )
+    return get_idea(idea_id)
+
+
+def set_polished(idea_id: int, text: str) -> dict[str, Any] | None:
+    """写入 / 清空 AI 润色结果。"""
+    with _LOCK, _db() as conn:
+        conn.execute(
+            "UPDATE ideas SET polished = ?, updated_at = ? WHERE id = ?",
+            (text, _now(), idea_id),
         )
     return get_idea(idea_id)
 

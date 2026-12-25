@@ -12,6 +12,7 @@
     pollTimer: null,
     aiTimer: null,
     testTimer: null,
+    polishTimer: null,
     providers: {},
   };
 
@@ -181,6 +182,12 @@
     $('detail-status').value = idea.status || 'inbox';
     $('btn-pin').textContent = idea.pinned ? '取消置顶' : '置顶';
     $('detail-message').textContent = '';
+
+    const polished = (idea.polished || '').trim();
+    $('polish-box').hidden = !polished;
+    $('polish-text').innerHTML = polished ? renderMarkdown(polished) : '';
+    $('polish-status').textContent = '';
+    $('btn-polish').disabled = false;
 
     const hasEnriched = Boolean((idea.enriched || '').trim());
     $('enriched').innerHTML = hasEnriched
@@ -455,6 +462,45 @@
     $('btn-retry-asr').addEventListener('click', async () => {
       $('btn-retry-asr').hidden = true;
       await api().reload_model();
+    });
+
+    $('btn-polish').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      const result = await api().polish_idea(state.selectedId);
+      if (!result.ok) {
+        $('polish-status').textContent = result.error || '';
+        return;
+      }
+      $('polish-status').textContent = '润色中…';
+      $('btn-polish').disabled = true;
+      if (state.polishTimer) clearInterval(state.polishTimer);
+      state.polishTimer = setInterval(async () => {
+        const st = await api().get_polish_status(state.selectedId);
+        if (st.state === 'running') return;
+        clearInterval(state.polishTimer);
+        state.polishTimer = null;
+        $('btn-polish').disabled = false;
+        $('polish-status').textContent = st.state === 'error' ? (st.message || '润色失败') : '';
+        if (st.state === 'done') await selectIdea(state.selectedId);
+      }, 500);
+    });
+
+    $('btn-apply-polish').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      const result = await api().apply_polished(state.selectedId);
+      if (result.ok) {
+        applyIdea(result.idea);
+        await refreshList();
+      }
+    });
+
+    $('btn-discard-polish').addEventListener('click', async () => {
+      if (!state.selectedId) return;
+      const result = await api().discard_polished(state.selectedId);
+      if (result.ok) {
+        applyIdea(result.idea);
+        await refreshList();
+      }
     });
 
     $('btn-settings').addEventListener('click', openSettings);

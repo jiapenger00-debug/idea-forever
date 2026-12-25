@@ -112,6 +112,17 @@ button.danger { color: var(--danger); border-color: var(--danger); background: t
 .markdown pre { background: var(--bg); padding: 10px; border-radius: 7px; overflow-x: auto; }
 .markdown hr { border: none; border-top: 1px solid var(--line); }
 
+#polish-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#polish-box[hidden] { display: none; }
+
 .step { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; cursor: pointer; }
 .step input { margin-top: 3px; }
 .step.done span { color: var(--muted); text-decoration: line-through; }

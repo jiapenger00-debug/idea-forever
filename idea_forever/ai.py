@@ -133,6 +133,29 @@ def enrich(
     return prompt.split_sections(raw)
 
 
+POLISH_PROMPT = """你是中文速记编辑。用户给的是语音转写的口语文本，可能有口头禅、重复、错别字、缺少标点。
+请把它整理成通顺的书面文字：
+- 去掉「嗯、呃、那个、就是说」这类口头禅和重复
+- 补全标点，按语义分段（最多 3 段）
+- 修正同音错别字；不确定的地方保留原样，不要编造没说过的内容
+- 保持第一人称和原意，不扩写、不评论
+只输出整理后的文本，不要任何解释或前后缀。"""
+
+
+def polish(content: str, cfg: config.Config, api_key: str) -> str:
+    """把口语化的转写整成通顺的书面文字。"""
+    reply = chat(
+        [
+            {"role": "system", "content": POLISH_PROMPT},
+            {"role": "user", "content": content},
+        ],
+        cfg,
+        api_key,
+        timeout=120,
+    )
+    return reply.strip()
+
+
 def test_connection(cfg: config.Config, api_key: str) -> str:
     reply = chat(
         [{"role": "user", "content": "请只回复两个字：正常"}], cfg, api_key, timeout=60

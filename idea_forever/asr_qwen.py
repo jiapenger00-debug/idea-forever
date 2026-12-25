@@ -27,6 +27,8 @@ logger = logging.getLogger("idea_forever.asr_qwen")
 
 
 class QwenTranscriber:
+    SOURCE_NAME = "qwen"
+
     def __init__(self, language: str = "zh") -> None:
         self.language = language
         self._lock = threading.Lock()

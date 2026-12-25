@@ -107,6 +107,8 @@ def _find_silence_cut(audio: np.ndarray) -> int | None:
 
 
 class LiveTranscriber:
+    SOURCE_NAME = "local"
+
     def __init__(self, model_name: str = "small", language: str = "zh") -> None:
         self.model_name = model_name
         self.language = language

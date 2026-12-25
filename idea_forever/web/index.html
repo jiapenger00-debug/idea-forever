@@ -65,6 +65,18 @@
           <button id="btn-export" class="ghost">导出</button>
           <button id="btn-delete" class="danger">删除</button>
         </div>
+        <div class="row">
+          <button id="btn-polish">AI 润色</button>
+          <span id="polish-status" class="muted small"></span>
+        </div>
+        <div id="polish-box" hidden>
+          <p class="muted small">润色结果（口语 → 书面，去口头禅和重复，修错别字）：</p>
+          <div id="polish-text" class="markdown"></div>
+          <div class="row">
+            <button id="btn-apply-polish" class="primary">采用润色版</button>
+            <button id="btn-discard-polish" class="ghost">丢弃</button>
+          </div>
+        </div>
         <p id="detail-message" class="muted small"></p>
       </div>
 
